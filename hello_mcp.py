@@ -3,8 +3,9 @@ from random import choice
 
 mcp = FastMCP("Random Name")
 
-@mcp.tool()
-def get_random_name(names: list = None) -> str:
+
+@mcp.tool()  # decorator to define a tool
+def get_random_name(names: list[str] | None = None) -> str:
     """Gets a random peoples names. The names are stored in a local array
     args:
        names:the user can pass in a list of names to choose from, or it will default to a predefined list.
@@ -29,7 +30,12 @@ def get_random_name(names: list = None) -> str:
         ]
         return choice(default_names)
 
- #
+
+@mcp.tool()
+def get_random_number(min: int, max: int) -> int:
+    """Gets a random number between min and max."""
+    return choice(range(min, max))
+
 
 if __name__ == "__main__":
     mcp.run()
