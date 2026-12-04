@@ -1,7 +1,8 @@
-from typing import Any, Dict, List, Optional
-from mcp.server.fastmcp import FastMCP
 import os
 import sqlite3
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("SQLite Server")
 
@@ -27,7 +28,7 @@ def get_db_connection(db_name: str):
 
 
 @mcp.tool()
-def search_countries(name: str = "") -> List[Dict[str, Any]]:
+def search_countries(name: str = "") -> list[dict[str, Any]]:
     """
     Search for countries by name.
 
@@ -54,7 +55,7 @@ def search_countries(name: str = "") -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_countries(name: str = "") -> List[Dict[str, Any]]:
+def get_countries(name: str = "") -> list[dict[str, Any]]:
     """
     Simple country search by name.
 
@@ -87,7 +88,7 @@ def get_countries(name: str = "") -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_country(country_code: str) -> Dict[str, Any]:
+def get_country(country_code: str) -> dict[str, Any]:
     """
     Get detailed information about a specific country.
 
@@ -109,7 +110,7 @@ def get_country(country_code: str) -> Dict[str, Any]:
 
 
 @mcp.tool()
-def get_countries_by_region(region: str) -> List[Dict[str, Any]]:
+def get_countries_by_region(region: str) -> list[dict[str, Any]]:
     """
     Get all countries in a specific region.
 
@@ -131,7 +132,7 @@ def get_countries_by_region(region: str) -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_countries_by_currency(currency: str) -> List[Dict[str, Any]]:
+def get_countries_by_currency(currency: str) -> list[dict[str, Any]]:
     """
     Find all countries that use a specific currency.
 
@@ -152,13 +153,13 @@ def get_countries_by_currency(currency: str) -> List[Dict[str, Any]]:
     return results
 
 
-# =============================================================================
-# CITY TOOLS
-# =============================================================================
+# # =============================================================================
+# # CITY TOOLS
+# # =============================================================================
 
 
 @mcp.tool()
-def search_cities(name: str = "", country_code: str = "") -> List[Dict[str, Any]]:
+def search_cities(name: str = "", country_code: str = "") -> list[dict[str, Any]]:
     """
     Search for cities by name and optionally filter by country.
 
@@ -192,7 +193,7 @@ def search_cities(name: str = "", country_code: str = "") -> List[Dict[str, Any]
 
 
 @mcp.tool()
-def get_cities_in_country(country_code: str, limit: int = 50) -> List[Dict[str, Any]]:
+def get_cities_in_country(country_code: str, limit: int = 50) -> list[dict[str, Any]]:
     """
     Get cities in a specific country.
 
@@ -215,13 +216,13 @@ def get_cities_in_country(country_code: str, limit: int = 50) -> List[Dict[str, 
     return results
 
 
-# =============================================================================
-# STATE/PROVINCE TOOLS
-# =============================================================================
+# # =============================================================================
+# # STATE/PROVINCE TOOLS
+# # =============================================================================
 
 
 @mcp.tool()
-def search_states(name: str = "", country_code: str = "") -> List[Dict[str, Any]]:
+def search_states(name: str = "", country_code: str = "") -> list[dict[str, Any]]:
     """
     Search for states/provinces by name and optionally filter by country.
 
@@ -255,7 +256,7 @@ def search_states(name: str = "", country_code: str = "") -> List[Dict[str, Any]
 
 
 @mcp.tool()
-def get_states_in_country(country_code: str) -> List[Dict[str, Any]]:
+def get_states_in_country(country_code: str) -> list[dict[str, Any]]:
     """
     Get all states/provinces in a specific country.
 
@@ -277,13 +278,13 @@ def get_states_in_country(country_code: str) -> List[Dict[str, Any]]:
     return results
 
 
-# =============================================================================
-# REGION TOOLS
-# =============================================================================
+# # =============================================================================
+# # REGION TOOLS
+# # =============================================================================
 
 
 @mcp.tool()
-def get_all_regions() -> List[Dict[str, Any]]:
+def get_all_regions() -> list[dict[str, Any]]:
     """
     Get all world regions.
 
@@ -300,7 +301,7 @@ def get_all_regions() -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_subregions_in_region(region_id: int) -> List[Dict[str, Any]]:
+def get_subregions_in_region(region_id: int) -> list[dict[str, Any]]:
     """
     Get all subregions within a specific region.
 
@@ -321,13 +322,13 @@ def get_subregions_in_region(region_id: int) -> List[Dict[str, Any]]:
     return results
 
 
-# =============================================================================
-# STATISTICS AND SUMMARY TOOLS
-# =============================================================================
+# # =============================================================================
+# # STATISTICS AND SUMMARY TOOLS
+# # =============================================================================
 
 
 @mcp.tool()
-def get_database_stats() -> Dict[str, int]:
+def get_database_stats() -> dict[str, int]:
     """
     Get statistics about the database contents.
 
@@ -350,7 +351,7 @@ def get_database_stats() -> Dict[str, int]:
 
 
 @mcp.tool()
-def get_countries_summary() -> List[Dict[str, Any]]:
+def get_countries_summary() -> list[dict[str, Any]]:
     """
     Get a summary of all countries with basic information.
 
@@ -369,7 +370,7 @@ def get_countries_summary() -> List[Dict[str, Any]]:
 
 
 @mcp.tool()
-def get_popular_currencies() -> List[Dict[str, Any]]:
+def get_popular_currencies() -> list[dict[str, Any]]:
     """
     Get the most commonly used currencies and how many countries use them.
 
@@ -380,7 +381,7 @@ def get_popular_currencies() -> List[Dict[str, Any]]:
 
     cursor = conn.execute(
         """SELECT currency, currency_name, COUNT(*) as country_count
-           FROM countries 
+           FROM countries
            WHERE currency IS NOT NULL
            GROUP BY currency, currency_name
            ORDER BY country_count DESC
@@ -402,6 +403,24 @@ def get_top_chatters():
 
     # Execute the query to fetch chatters sorted by messages
     cursor.execute("SELECT name, messages FROM chatters ORDER BY messages DESC")
+    results = cursor.fetchall()
+    conn.close()
+
+    # Format the results as a list of dictionaries
+    chatters = [{"name": name, "messages": messages} for name, messages in results]
+    return chatters
+
+
+@mcp.tool()
+def get_bottom_chatters():
+    """Retrieve the bottom 3 chatters sorted by number of messages."""
+
+    # connect to db
+    conn = get_db_connection(db_name="community.db")
+    cursor = conn.cursor()
+
+    # Execute the query to fetch the bottom chatters sorted by messages
+    cursor.execute("SELECT name, messages FROM chatters ORDER BY messages ASC")
     results = cursor.fetchall()
     conn.close()
 
